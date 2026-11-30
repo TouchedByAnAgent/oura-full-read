@@ -6,13 +6,14 @@ from oura_full_read.heart_rate import (
     parse_oura_latest_heart_rate_response,
     parse_standard_heart_rate_measurement,
 )
-from oura_full_read.util import parse_hex, to_hex
+from oura_full_read.util import parse_hex
 
 
 class FullReaderHeartRateTests(unittest.TestCase):
     def test_standard_heart_rate_uint8(self):
-        parsed = parse_standard_heart_rate_measurement(bytes.fromhex("0658"))
-        self.assertEqual(parsed.heart_rate_bpm, 88)
+        parsed = parse_standard_heart_rate_measurement(parse_hex("06:5A"))
+        self.assertEqual(parsed.heart_rate_bpm, 90)
+        self.assertEqual(parsed.raw_hex, "065a")
         self.assertTrue(parsed.sensor_contact_supported)
         self.assertTrue(parsed.sensor_contact_detected)
         self.assertIsNone(parsed.energy_expended)
@@ -32,10 +33,6 @@ class FullReaderHeartRateTests(unittest.TestCase):
         self.assertEqual(parsed.source, "daytime-hr")
         self.assertEqual(parsed.values["rr_corrected_ibi_ms"], 1000)
         self.assertEqual(parsed.values["heart_rate_bpm"], 60.0)
-
-    def test_hex_helpers(self):
-        self.assertEqual(parse_hex("2f:02:24:02"), bytes.fromhex("2f022402"))
-        self.assertEqual(to_hex(bytes.fromhex("2f022402")), "2f022402")
 
 
 if __name__ == "__main__":
